@@ -35,7 +35,7 @@ PDF Documents
    CLI Answer
 ```
 
-The bot **never invents** laws, sections, case names, or punishments — it only answers from retrieved context.
+The bot **never invents** laws, sections, case names, or punishments — it answers only from the retrieved context.
 
 ---
 
@@ -110,7 +110,7 @@ data/Harrassment/  ← Harassment / dowry offence documents
 data/Traffic/      ← Traffic & motor accident law
 ```
 
-> Filenames like `Case_Name_on_DD_MM_YYYY.pdf` are automatically parsed to extract case name and judgment date as metadata.
+> Filenames like `Case_Name_on_DD_MM_YYYY.pdf` are automatically parsed to extract the case name and judgment date as searchable metadata.
 
 ---
 
@@ -148,3 +148,74 @@ Type 'exit' or 'quit' to stop.
 You: What is the penalty for drink and drive in India?
 
 Searching legal documents...
+
+Assistant:
+
+Short Answer:
+Under Section 185 of the Motor Vehicles Act, 1988, driving under the influence of
+alcohol or drugs is a cognizable offence.
+
+Relevant Law or Case:
+Section 185, Motor Vehicles Act, 1988
+
+Key Points:
+- First offence: imprisonment up to 6 months and/or fine up to Rs. 10,000
+- Second offence (within 3 years): imprisonment up to 2 years and/or fine up to Rs. 15,000
+- Blood alcohol limit is 30 mg per 100 ml of blood
+
+Explanation:
+The law treats drink-driving as a serious road safety hazard.
+Repeat offenders face significantly enhanced penalties.
+
+Source: Motor Vehicles Act 1988, Section 185, Traffic domain
+```
+
+---
+
+## Tech Stack
+
+| Component | Technology |
+|-----------|------------|
+| PDF Parsing | pdfplumber via LangChain |
+| Text Splitting | RecursiveCharacterTextSplitter (LangChain) |
+| Embeddings | sentence-transformers/all-MiniLM-L6-v2 (HuggingFace) |
+| Vector Store | FAISS (CPU) |
+| Retrieval Strategy | Maximal Marginal Relevance (MMR) |
+| LLM | Google Gemini 2.5 Flash (langchain-google-genai) |
+| Language | Python 3.10+ |
+
+---
+
+## Customisation
+
+**Swap the embedding model**
+
+Set the environment variable before running embeddings.py:
+
+    EMBEDDING_MODEL=law-ai/InLegalBERT
+
+The retriever in retriever.py must reference the same model name.
+
+**Add a new legal domain**
+
+1. Create a new folder under data/ (e.g., data/Criminal/)
+2. Drop relevant PDFs into it
+3. Re-run the pipeline from Stage 1
+
+**Tune chunking**
+
+Edit CHUNK_SIZE and CHUNK_OVERLAP at the top of chunker.py.
+
+**Tune retrieval**
+
+Adjust k and fetch_k in retriever.py to control how many chunks are
+fetched and returned per query.
+
+---
+
+## Disclaimer
+
+Indi-lexiBot provides **legal information**, not **legal advice**.
+The answers generated are based solely on the documents loaded into the system.
+Always consult a qualified legal professional for matters requiring
+personal legal guidance.
