@@ -12,7 +12,7 @@ load_dotenv()
 # We use gemini-2.5-flash for fast and cost-effective generation.
 # Temperature is set to 0.3 for more factual, less creative legal answers.
 llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model="gemini-3.6-flash",
     temperature=0.3, 
 )
 

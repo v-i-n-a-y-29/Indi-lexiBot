@@ -35,7 +35,17 @@ def main():
             break
 
         print("\nSearching legal documents...")
-        ask(question, stream=True)
+        try:
+            ask(question, stream=True)
+        except Exception as exc:
+            error_text = str(exc)
+            if "PERMISSION_DENIED" in error_text or "API key was reported as leaked" in error_text:
+                print("\nAssistant:\n")
+                print("Google API access failed: your API key is invalid or has been revoked as leaked.")
+                print("Create a new key in Google AI Studio and update GOOGLE_API_KEY in your .env file.")
+            else:
+                print("\nAssistant:\n")
+                print(f"Request failed: {exc}")
         print("\n" + "-" * 55 + "\n")
 
 
