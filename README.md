@@ -274,6 +274,9 @@ To extend the existing PDF folders instead of producing JSON, use:
 python scripts/download_indiankanoon_pdfs.py
 ```
 
+The destination is anchored to the repository's root `data/` directory, even
+when the command is launched while the terminal is inside `scripts/`.
+
 The downloader counts PDFs already present and aims for 100 globally unique
 documents in each existing directory:
 

@@ -33,7 +33,8 @@ from dotenv import load_dotenv
 
 
 API_BASE_URL = "https://api.indiankanoon.org"
-DEFAULT_OUTPUT_DIR = Path("data/indiankanoon")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "indiankanoon"
 MANIFEST_NAME = "manifest.json"
 CORPUS_NAME = "training_corpus.jsonl"
 

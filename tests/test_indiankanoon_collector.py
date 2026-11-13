@@ -15,6 +15,10 @@ SPEC.loader.exec_module(collector)
 
 
 class CollectorTests(unittest.TestCase):
+    def test_default_output_directory_is_repository_root(self):
+        expected = Path(__file__).resolve().parents[1] / "data" / "indiankanoon"
+        self.assertEqual(collector.DEFAULT_OUTPUT_DIR, expected)
+
     def test_html_to_text_preserves_paragraphs_and_ignores_scripts(self):
         source = "<h1>Title</h1><p>Hello&nbsp;world.</p><script>bad()</script><p>Next</p>"
         self.assertEqual(collector.html_to_text(source), "Title\n\nHello world.\n\nNext")

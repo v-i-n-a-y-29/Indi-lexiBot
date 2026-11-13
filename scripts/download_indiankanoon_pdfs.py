@@ -32,6 +32,7 @@ from collect_indiankanoon import (
     DOMAIN_QUERIES,
     IndianKanoonAPIError,
     IndianKanoonClient,
+    PROJECT_ROOT,
     atomic_write_json,
     extract_document_id,
     html_to_text,
@@ -45,8 +46,8 @@ DOMAIN_FOLDERS: dict[str, str] = {
     "harassment": "Harrassment",  # Preserve the existing project directory.
     "traffic": "Traffic",
 }
-DEFAULT_DATA_DIR = Path("data")
-DEFAULT_MANIFEST = Path("data/indiankanoon_pdf_manifest.json")
+DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
+DEFAULT_MANIFEST = DEFAULT_DATA_DIR / "indiankanoon_pdf_manifest.json"
 WINDOWS_RESERVED_NAMES = {
     "CON",
     "PRN",

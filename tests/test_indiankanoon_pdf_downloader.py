@@ -12,6 +12,10 @@ import download_indiankanoon_pdfs as downloader
 
 
 class PdfDownloaderTests(unittest.TestCase):
+    def test_default_data_directory_is_repository_root(self):
+        expected = Path(__file__).resolve().parents[1] / "data"
+        self.assertEqual(downloader.DEFAULT_DATA_DIR, expected)
+
     def test_decode_pdf_response_accepts_pdf(self):
         content = b"%PDF-1.7\nexample"
         response = {
