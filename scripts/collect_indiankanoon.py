@@ -240,6 +240,10 @@ class IndianKanoonClient:
     def document(self, document_id: str) -> dict[str, Any]:
         return self._request(f"/doc/{document_id}/")
 
+    def original_document(self, document_id: str) -> dict[str, Any]:
+        """Return the base64-encoded original court copy and its content type."""
+        return self._request(f"/origdoc/{document_id}/")
+
 
 def extract_document_id(search_item: dict[str, Any]) -> str | None:
     value = search_item.get("tid") or search_item.get("id") or search_item.get("docid")

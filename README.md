@@ -265,3 +265,31 @@ appropriate labels, pairs, or a masked-language-model training pipeline.
 
 Indian Kanoon requires attribution for API data used in RAG or model training.
 Follow the current API terms and show the required “powered by IKanoon” credit.
+
+### Downloading court-copy PDFs
+
+To extend the existing PDF folders instead of producing JSON, use:
+
+```bash
+python scripts/download_indiankanoon_pdfs.py
+```
+
+The downloader counts PDFs already present and aims for 100 globally unique
+documents in each existing directory:
+
+- `data/Consumer/`
+- `data/Harrassment/`
+- `data/Traffic/`
+
+It prevents repeat downloads using the Indian Kanoon document ID and skips
+identical PDF bytes using SHA-256, including duplicates of manually added PDFs.
+Progress is stored in the ignored `data/indiankanoon_pdf_manifest.json` file.
+
+The original-document API has a separate charge. Before any API request, the
+script shows a conservative maximum cost and asks for confirmation. It also
+limits search pages and candidate-document attempts so a run remains bounded.
+Use a date range or one domain for a smaller first run:
+
+```bash
+python scripts/download_indiankanoon_pdfs.py --domains consumer --target-per-domain 50 --from-date 01-01-2025 --to-date 31-12-2025
+```
