@@ -219,3 +219,80 @@ Indi-lexiBot provides **legal information**, not **legal advice**.
 The answers generated are based solely on the documents loaded into the system.
 Always consult a qualified legal professional for matters requiring
 personal legal guidance.
+
+---
+
+## Indian Kanoon corpus collection
+
+`scripts/collect_indiankanoon.py` can build a separate, deduplicated corpus for
+consumer, harassment, and traffic law. It does not modify the existing PDF
+pipeline or FAISS index.
+
+Add the shared API token to `.env`:
+
+```text
+INDIAN_KANOON_API_TOKEN=your_token_here
+```
+
+Start with a small, date-bounded collection:
+
+```bash
+python scripts/collect_indiankanoon.py --from-date 01-01-2025 --to-date 31-12-2025
+```
+
+The script displays a maximum cost estimate and requests confirmation before
+calling the API. By default, it fetches no more than 25 unknown documents in each
+domain and one search-results page per domain. Repeated runs skip document IDs
+already in `data/indiankanoon/manifest.json`; exact duplicate content returned
+under another ID is also stored only once.
+
+Generated files are placed under the ignored `data/indiankanoon/` directory:
+
+- `documents/<id>.json`: normalized document text and provenance
+- `manifest.json`: persistent document-ID and content-hash deduplication state
+- `training_corpus.jsonl`: one record per unique document
+
+Useful controls:
+
+```bash
+python scripts/collect_indiankanoon.py --domains consumer traffic --max-pages 2 --max-documents-per-domain 50
+python scripts/collect_indiankanoon.py --help
+```
+
+The resulting JSONL is a source corpus, not a complete InLegalBERT fine-tuning
+dataset. The eventual fine-tuning task still needs a defined objective and
+appropriate labels, pairs, or a masked-language-model training pipeline.
+
+Indian Kanoon requires attribution for API data used in RAG or model training.
+Follow the current API terms and show the required “powered by IKanoon” credit.
+
+### Downloading court-copy PDFs
+
+To extend the existing PDF folders instead of producing JSON, use:
+
+```bash
+python scripts/download_indiankanoon_pdfs.py
+```
+
+The destination is anchored to the repository's root `data/` directory, even
+when the command is launched while the terminal is inside `scripts/`.
+
+The downloader counts PDFs already present and aims for 100 globally unique
+documents in each existing directory:
+
+- `data/Consumer/`
+- `data/Harrassment/`
+- `data/Traffic/`
+
+It prevents repeat downloads using the Indian Kanoon document ID and skips
+identical PDF bytes using SHA-256, including duplicates of manually added PDFs.
+Progress is stored in the ignored `data/indiankanoon_pdf_manifest.json` file.
+
+The original-document API has a separate charge. Before any API request, the
+script shows a conservative maximum cost and asks for confirmation. It also
+limits search pages and candidate-document attempts so a run remains bounded.
+Use a date range or one domain for a smaller first run:
+
+```bash
+python scripts/download_indiankanoon_pdfs.py --domains consumer --target-per-domain 50 --from-date 01-01-2025 --to-date 31-12-2025
+```
