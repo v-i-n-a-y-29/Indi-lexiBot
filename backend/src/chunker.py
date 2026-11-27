@@ -4,8 +4,9 @@ from pathlib import Path
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-INPUT_FILE  = Path("processed/clean_documents.jsonl")
-OUTPUT_FILE = Path("processed/chunks.jsonl")
+BACKEND_ROOT = Path(__file__).resolve().parent.parent
+INPUT_FILE  = BACKEND_ROOT / "processed" / "clean_documents.jsonl"
+OUTPUT_FILE = BACKEND_ROOT / "processed" / "chunks.jsonl"
 
 # Chunking parameters — tune these for legal text
 CHUNK_SIZE    = 800   # characters per chunk

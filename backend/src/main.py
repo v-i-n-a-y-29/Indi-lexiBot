@@ -1,8 +1,9 @@
 """
 main.py — CLI entry point for Indi-lexiBot.
 
-Run from the project root:
+Run from the backend directory (or repo root):
     python src/main.py
+    python backend/src/main.py
 """
 
 import sys

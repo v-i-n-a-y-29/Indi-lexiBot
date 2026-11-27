@@ -43,28 +43,30 @@ The bot **never invents** laws, sections, case names, or punishments — it answ
 
 ```
 Indi-lexiBot/
-├── data/                       # Your PDF legal documents (organised by domain)
-│   ├── Consumer/
-│   ├── Harrassment/
-│   └── Traffic/
-├── processed/                  # Pipeline outputs (auto-generated)
-│   ├── clean_documents.jsonl   # Cleaned, page-level text records
-│   ├── chunks.jsonl            # Split chunks ready for embedding
-│   ├── metadata_report.json    # Document loading stats
-│   └── embedding_report.json   # Embedding pipeline stats
-├── vectorstore/
-│   └── faiss_index/            # Saved FAISS vector index
-├── src/
-│   ├── document_loader.py      # Stage 1 — PDF ingestion & metadata extraction
-│   ├── cleaner.py              # Stage 2 — Text normalisation
-│   ├── chunker.py              # Stage 3 — Recursive text splitting
-│   ├── embeddings.py           # Stage 4 — Embedding & FAISS index building
-│   ├── retriever.py            # Stage 5 — MMR-based vector retrieval
-│   ├── llm.py                  # Stage 6 — Gemini LLM + prompt template
-│   ├── rag_chain.py            # Wires retriever + LLM into a full pipeline
-│   └── main.py                 # CLI entry point
-├── .env.example                # Environment variable template
-├── requirements.txt
+├── backend/
+│   ├── data/                       # Your PDF legal documents (organised by domain)
+│   │   ├── Consumer/
+│   │   ├── Harrassment/
+│   │   └── Traffic/
+│   ├── processed/                  # Pipeline outputs (auto-generated)
+│   │   ├── clean_documents.jsonl   # Cleaned, page-level text records
+│   │   ├── chunks.jsonl            # Split chunks ready for embedding
+│   │   ├── metadata_report.json    # Document loading stats
+│   │   └── embedding_report.json   # Embedding pipeline stats
+│   ├── vectorstore/
+│   │   └── faiss_index/            # Saved FAISS vector index
+│   ├── src/
+│   │   ├── document_loader.py      # Stage 1 — PDF ingestion & metadata extraction
+│   │   ├── cleaner.py              # Stage 2 — Text normalisation
+│   │   ├── chunker.py              # Stage 3 — Recursive text splitting
+│   │   ├── embeddings.py           # Stage 4 — Embedding & FAISS index building
+│   │   ├── retriever.py            # Stage 5 — MMR-based vector retrieval
+│   │   ├── llm.py                  # Stage 6 — Gemini LLM + prompt template
+│   │   ├── rag_chain.py            # Wires retriever + LLM into a full pipeline
+│   │   └── main.py                 # CLI entry point
+│   ├── .env.example                # Environment variable template
+│   └── requirements.txt
+├── frontend/                       # Frontend application
 └── README.md
 ```
 
@@ -76,7 +78,7 @@ Indi-lexiBot/
 
 ```bash
 git clone https://github.com/your-username/Indi-lexiBot.git
-cd Indi-lexiBot
+cd Indi-lexiBot/backend
 python -m venv venv
 venv\Scripts\activate        # Windows
 # source venv/bin/activate   # macOS / Linux
@@ -106,8 +108,8 @@ Drop PDF files into the appropriate domain folders under `data/`:
 
 ```
 data/Consumer/     ← Consumer protection judgments & acts
-data/Harrassment/  ← Harassment / dowry offence documents
-data/Traffic/      ← Traffic & motor accident law
+backend/data/Harrassment/  ← Harassment / dowry offence documents
+backend/data/Traffic/      ← Traffic & motor accident law
 ```
 
 > Filenames like `Case_Name_on_DD_MM_YYYY.pdf` are automatically parsed to extract the case name and judgment date as searchable metadata.
@@ -116,7 +118,7 @@ data/Traffic/      ← Traffic & motor accident law
 
 ## 🚀 Running the Pipeline
 
-Run each stage **once** from the project root to build the knowledge base. After that, only the CLI step is needed for queries.
+Run each stage **once** from the ackend/ directory to build the knowledge base. After that, only the CLI step is needed for queries.
 
 ```bash
 # Stage 1 — Load & clean PDFs
@@ -133,6 +135,27 @@ python src/main.py
 ```
 
 > ⚠️ Re-run stages 1–3 only when you add new documents. The FAISS index persists in `vectorstore/faiss_index/`.
+
+### Run the web chat
+
+From the repository root, start the API in one terminal and keep it running.
+The API uses the same FAISS index and `backend/.env` Gemini key as the CLI.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\backend\venv\Scripts\python.exe -m uvicorn backend.src.api:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, start the React frontend from the repository root.
+
+```powershell
+npm.cmd --prefix frontend install
+npm.cmd --prefix frontend run dev
+```
+
+Open the URL printed by Vite and select **Start Chatting**. Vite proxies
+`/api/chat` to the local Python API. For production hosting, route `/api/*`
+to the Python service and serve the frontend's `index.html` for `/chat`.
 
 ---
 

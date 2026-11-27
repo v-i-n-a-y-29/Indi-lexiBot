@@ -6,8 +6,9 @@ from pathlib import Path
 from langchain_community.document_loaders import PDFPlumberLoader
 from cleaner import clean_text
 
-DATA_DIR = Path("data")
-PROCESSED_DIR = Path("processed")
+BACKEND_ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = BACKEND_ROOT / "data"
+PROCESSED_DIR = BACKEND_ROOT / "processed"
 OUTPUT_FILE = PROCESSED_DIR / "clean_documents.jsonl"
 REPORT_FILE = PROCESSED_DIR / "metadata_report.json"
 

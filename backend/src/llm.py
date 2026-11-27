@@ -1,18 +1,20 @@
 import os
 import time
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-# 1. Load environment variables (Ensure GOOGLE_API_KEY is in your .env)
-load_dotenv()
+# 1. Load environment variables (Ensure GOOGLE_API_KEY is in backend/.env)
+BACKEND_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(BACKEND_ROOT / ".env")
 
 # 2. Initialize the Gemini LLM
 # We use gemini-2.5-flash for fast and cost-effective generation.
 # Temperature is set to 0.3 for more factual, less creative legal answers.
 llm = ChatGoogleGenerativeAI(
-    model="gemini-3.6-flash",
+    model="gemini-3.5-flash-lite",    
     temperature=0.3, 
 )
 

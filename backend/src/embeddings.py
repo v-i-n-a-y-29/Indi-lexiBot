@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from langchain_core.documents import Document
-from langchain.embeddings import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS  
 
 # ---------------------------------------------------------------------------
@@ -25,9 +25,10 @@ from langchain_community.vectorstores import FAISS
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 EMBEDDING_MODEL_NAME: str = os.getenv("EMBEDDING_MODEL", DEFAULT_MODEL)
 
-CHUNKS_FILE    = Path("processed/chunks.jsonl")
-FAISS_DIR      = Path("vectorstore/faiss_index")
-REPORT_FILE    = Path("processed/embedding_report.json")
+BACKEND_ROOT   = Path(__file__).resolve().parent.parent
+CHUNKS_FILE    = BACKEND_ROOT / "processed" / "chunks.jsonl"
+FAISS_DIR      = BACKEND_ROOT / "vectorstore" / "faiss_index"
+REPORT_FILE    = BACKEND_ROOT / "processed" / "embedding_report.json"
 
 # Batch size for embedding calls — reduce if you hit memory limits
 BATCH_SIZE = 64
